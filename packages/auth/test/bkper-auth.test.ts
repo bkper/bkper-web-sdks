@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { BkperAuth } from '../src/bkper-auth';
 
 describe('BkperAuth', () => {
@@ -358,6 +358,51 @@ describe('BkperAuth', () => {
 
             expect(self.location.assign).toHaveBeenCalledWith(
                 expect.stringContaining('customToken=abc123')
+            );
+        });
+
+        describe('inside a frame', () => {
+
+            const postMessage = vi.fn();
+
+            beforeEach(() => {
+                Object.assign(self, { top: {}, parent: { postMessage } });
+            });
+
+            afterEach(() => {
+                Reflect.deleteProperty(self, 'top');
+                Reflect.deleteProperty(self, 'parent');
+            });
+
+            it('should ask the Bkper page around it to sign in instead of leaving the frame', () => {
+
+                new BkperAuth().login();
+
+                expect(postMessage).toHaveBeenCalledWith({ type: 'bkper:login' }, 'https://bkper.app');
+                expect(self.location.assign).not.toHaveBeenCalled();
+            });
+
+            it('should address only the Bkper it signs in with', () => {
+
+                new BkperAuth({ baseUrl: 'https://dev.bkper.app/' }).login();
+
+                expect(postMessage).toHaveBeenCalledWith({ type: 'bkper:login' }, 'https://dev.bkper.app');
+            });
+
+        });
+
+        it('should leave the page when it is the top window', () => {
+
+            Object.assign(self, { top: self, parent: self });
+            try {
+                new BkperAuth().login();
+            } finally {
+                Reflect.deleteProperty(self, 'top');
+                Reflect.deleteProperty(self, 'parent');
+            }
+
+            expect(self.location.assign).toHaveBeenCalledWith(
+                expect.stringContaining('https://bkper.app/auth/login?returnUrl=')
             );
         });
 

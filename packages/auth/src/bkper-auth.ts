@@ -33,6 +33,9 @@ export class BkperAuth {
     private readonly AUTH_REFRESH_PATH = '/auth/refresh';
     private readonly AUTH_LOGOUT_PATH = '/auth/logout';
 
+    // Host request an app in a Bkper page's frame sends instead of leaving the frame
+    private readonly LOGIN_REQUEST_TYPE = 'bkper:login';
+
     /**
      * Creates a new BkperAuth instance.
      *
@@ -131,6 +134,10 @@ export class BkperAuth {
      * The user will be redirected to the authentication service to complete the login flow.
      * After successful login, they will be redirected back to the current page.
      *
+     * Inside a frame, such as an App panel in a Book, the frame is not redirected: Google refuses
+     * to show its sign-in page in a frame. Instead, the Bkper page around the app is asked to sign
+     * in with a `bkper:login` message, sent only to the origin of `baseUrl`.
+     *
      * @example
      * ```typescript
      * // Trigger login when user clicks a button
@@ -140,8 +147,17 @@ export class BkperAuth {
      * ```
      */
     login(): void {
+        if (this.isEmbedded()) {
+            self.parent.postMessage({ type: this.LOGIN_REQUEST_TYPE }, new URL(this.baseUrl).origin);
+            return;
+        }
         const loginUrl = this.getLoginUrl();
         self.location?.assign(loginUrl);
+    }
+
+    private isEmbedded(): boolean {
+        const top = self.top;
+        return !!top && top !== self;
     }
 
     /**

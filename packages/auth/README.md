@@ -161,7 +161,7 @@ new BkperAuth(config?: BkperAuthConfig)
 #### Methods
 
 -   **`init(): Promise<void>`** - Initialize auth state by attempting to refresh the token. Triggers `onLoginSuccess` if successful, `onLoginRequired` if authentication is needed, or `onError` if refresh fails. Call on app load.
--   **`login(): void`** - Request the start of the login flow.
+-   **`login(): void`** - Request the start of the login flow. Inside a frame, such as an App panel in a Book, it asks the Bkper page around the app to sign in (a `bkper:login` message to the origin of `baseUrl`) instead of redirecting the frame, since Google does not show its sign-in page in frames.
 -   **`refresh(): Promise<void>`** - Refresh the access token. Concurrent calls share one refresh request. Triggers `onTokenRefresh` if successful or `onError` if refresh fails.
 -   **`authenticatedFetch(input, init?): Promise<Response>`** - Send an authenticated Fetch API request, refreshing and retrying once after `401`.
 -   **`logout(): void`** - Request the start of the logout flow. Triggers `onLogout` callback.
