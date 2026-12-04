@@ -28,7 +28,7 @@
     },
     "packages/design": {
       "name": "@bkper/web-design",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "devDependencies": {
         "hono": "^4.9.5",
         "stylelint": "^16.26.1",
