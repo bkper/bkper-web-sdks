@@ -52,10 +52,8 @@
         "tokens",
         "themes"
     ],
-    "dependencies": {
-        "hono": "^4.9.5"
-    },
     "devDependencies": {
+        "hono": "^4.9.5",
         "stylelint": "^16.26.1",
         "stylelint-config-standard": "^39.0.1",
         "typescript": "^5.7.2",
